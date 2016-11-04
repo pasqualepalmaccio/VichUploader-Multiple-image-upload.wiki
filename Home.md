@@ -4,7 +4,7 @@ In questo wiki scrivo come ho creato un Bundle per la gestione dei Media di un'a
 Utilizzando VichUploader Bundle ho creato un piccolo Bundle per il caricamento di immagini in una directory
 con riferimento in una Entity.
 
-Ho utilizzato una semplice Form Collection per l'inserimento di più files.
+Ho utilizzato una semplice Form Collection per l'inserimento di più files. La VIEW è un semplice form come al link : https://symfony.com/doc/current/form/form_collections.html
 
 # Entity
 
