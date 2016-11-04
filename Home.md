@@ -160,3 +160,131 @@ con riferimento in una Entity.
 		}
 
 	}`
+
+# I FORM
+`<?php
+
+	namespace MediaBundle\Form;
+	
+	use Symfony\Component\Form\AbstractType;
+	use Symfony\Component\Form\CallbackTransformer;
+	use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+	use Symfony\Component\Form\FormBuilderInterface;
+	use Symfony\Component\OptionsResolver\OptionsResolver;
+	use Vich\UploaderBundle\Form\Type\VichImageType;
+	use Symfony\Component\HttpFoundation\File\File;
+
+	class MediaType extends AbstractType
+	{
+		/**
+		 * @param FormBuilderInterface $builder
+		 * @param array                $options
+		 */
+		public function buildForm(FormBuilderInterface $builder, array $options)
+		{
+
+			$builder
+
+				->add('imageFile', VichImageType::class,
+					[
+						'allow_delete'  => true,
+						'download_link' => false,
+						'required'      => true,
+
+						"attr" => [
+							"accept"   => "image/*",
+							"multiple" => false,
+						],
+
+					])
+
+				;
+
+		}
+
+
+		/**
+		 * @param OptionsResolver $resolver
+		 */
+		public function configureOptions(OptionsResolver $resolver)
+		{
+			$resolver->setDefaults([
+				'data_class' => 'MediaBundle\Entity\Media',
+			]);
+		}
+	}
+`
+`<?php
+
+	namespace MediaBundle\Form;
+	
+	use MediaBundle\Form\DataTransformer\MultipleImageTransformer;
+	use Symfony\Component\Form\AbstractType;
+	use Symfony\Component\Form\FormBuilderInterface;
+	use Symfony\Component\OptionsResolver\OptionsResolver;
+	use Vich\UploaderBundle\Form\Type\VichImageType;
+	use Symfony\Component\HttpFoundation\File\File;
+
+	class MediaImageType extends AbstractType
+	{
+		/**
+		 * @param FormBuilderInterface $builder
+		 * @param array                $options
+		 */
+		public function buildForm(FormBuilderInterface $builder, array $options)
+		{
+
+			$builder
+
+				->add('image','collection',[
+					'entry_type'=> MediaType::class,
+					'allow_add' => true,
+					'by_reference' => false
+
+				])
+
+
+			;
+
+		}
+
+
+		/**
+		 * @param OptionsResolver $resolver
+		 */
+		public function configureOptions(OptionsResolver $resolver)
+		{
+			$resolver->setDefaults([
+				'data_class' => 'MediaBundle\Entity\Media',
+			]);
+		}
+	}
+`
+
+# Controller
+
+`public function createMedia(Request $request)
+		{
+			$media = new Media();
+
+			$form = $this->createForm(new MediaImageType(), $media);
+
+			$form->handleRequest($request);
+
+
+			if ($form->isValid()) {
+					foreach($form->get('image')->getData() as $image){
+
+						$this->get('media.repository.image')->add($image);
+					}
+
+
+
+
+				return new RedirectResponse($this->generateUrl('media_list'));
+			}
+
+			return $this->render($this->container->getParameter('admin_theme') . '/media/media_create.html.twig', [
+				'form' => $form->createView(),
+			]);
+		}`
