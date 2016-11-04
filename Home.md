@@ -4,9 +4,11 @@ In questo wiki scrivo come ho creato un Bundle per la gestione dei Media di un'a
 Utilizzando VichUploader Bundle ho creato un piccolo Bundle per il caricamento di immagini in una directory
 con riferimento in una Entity.
 
+Ho utilizzato una semplice Form Collection per l'inserimento di più files.
+
 # Entity
 
-`<?php
+`
 
 	namespace MediaBundle\Entity;
 
@@ -162,7 +164,7 @@ con riferimento in una Entity.
 	}`
 
 # I FORM
-`<?php
+`
 
 	namespace MediaBundle\Form;
 	
@@ -288,3 +290,65 @@ con riferimento in una Entity.
 				'form' => $form->createView(),
 			]);
 		}`
+# View
+
+`{{ form_start(form) }}
+
+                        <ul class="tags" data-prototype="{{ form_widget(form.image.vars.prototype)|e('html_attr') }}">
+
+</ul>
+
+                        <input class="btn btn-primary btn-embossed" type="submit" value="salva">
+                        {{ form_end(form) }}
+
+<script>
+
+
+        var $collectionHolder;
+
+        // setup an "add a tag" link
+        var $addTagLink = $('<a href="#" class="add_tag_link">Add a tag</a>');
+        var $newLinkLi = $('<li></li>').append($addTagLink);
+
+        jQuery(document).ready(function() {
+            // Get the ul that holds the collection of tags
+            $collectionHolder = $('ul.tags');
+
+            // add the "add a tag" anchor and li to the tags ul
+            $collectionHolder.append($newLinkLi);
+
+            // count the current form inputs we have (e.g. 2), use that as the new
+            // index when inserting a new item (e.g. 2)
+            $collectionHolder.data('index', $collectionHolder.find(':input').length);
+
+            $addTagLink.on('click', function(e) {
+                // prevent the link from creating a "#" on the URL
+                e.preventDefault();
+
+                // add a new tag form (see next code block)
+                addTagForm($collectionHolder, $newLinkLi);
+            });
+        });
+
+        function addTagForm($collectionHolder, $newLinkLi) {
+            // Get the data-prototype explained earlier
+            var prototype = $collectionHolder.data('prototype');
+
+            // get the new index
+            var index = $collectionHolder.data('index');
+
+            // Replace '__name__' in the prototype's HTML to
+            // instead be a number based on how many items we have
+            var newForm = prototype.replace(/__name__/g, index);
+
+            // increase the index with one for the next item
+            $collectionHolder.data('index', index + 1);
+
+            // Display the form in the page in an li, before the "Add a tag" link li
+            var $newFormLi = $('<li></li>').append(newForm);
+            $newLinkLi.before($newFormLi);
+        }
+
+
+    </script>
+`
