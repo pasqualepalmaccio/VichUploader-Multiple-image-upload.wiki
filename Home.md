@@ -290,11 +290,3 @@ Ho utilizzato una semplice Form Collection per l'inserimento di più files.
 				'form' => $form->createView(),
 			]);
 		}`
-# View
-
-`
-                        <ul class="tags" data-prototype="{{ form_widget(form.image.vars.prototype)|e('html_attr') }}">
-
-</ul>
-
-`
